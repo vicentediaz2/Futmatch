@@ -30,7 +30,7 @@ export function PerfilPage() {
       if (!error && data) {
         setPerfil(data)
         setNewPosicion(data.posicion || '')
-        
+
         // Buscar reputación bayesiana
         const { data: metricas } = await supabase
           .from('metricas_jugador')
@@ -43,6 +43,7 @@ export function PerfilPage() {
         } else {
           setReputacion("N/A")
         }
+
 
         // Cargar comentarios y reseñas recibidas
         const { data: coms } = await supabase
@@ -154,9 +155,11 @@ export function PerfilPage() {
           <p className="text-lg font-black text-zinc-900">{perfil?.racha || 0}</p>
           <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Racha</p>
         </div>
+
+        {/* Reputacion */}
         <div>
-          <p className="text-lg font-black text-zinc-900">{reputacion}</p>
-          <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-500">Fair Play</p>
+          <p className="text-lg font-black text-blue-600">{reputacion}</p>
+          <p className="text-[9px] font-bold uppercase tracking-wider text-blue-400">Fair Play</p>
         </div>
       </div>
 
@@ -165,7 +168,7 @@ export function PerfilPage() {
         <h3 className="mb-3 text-xs font-bold tracking-wider uppercase text-zinc-400">
           Comentarios y Valoraciones Recibidas ({comentarios.length})
         </h3>
-        
+
         {comentarios.length > 0 ? (
           <div className="space-y-2.5">
             {comentarios.map((c) => (
@@ -189,6 +192,16 @@ export function PerfilPage() {
             <p className="text-xs text-zinc-400">Aún no tienes comentarios de otros jugadores</p>
           </div>
         )}
+      </div>
+
+      {/* Sección de Logros y Trofeos */}
+      <div>
+        <h3 className="mb-3 text-xs font-bold tracking-wider uppercase text-zinc-400">
+          Mis Logros
+        </h3>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-200 bg-zinc-50/50 py-8 px-4 text-center sm:max-w-2xl">
+          <p className="text-xs text-zinc-400">Aún no tienes logros desbloqueados</p>
+        </div>
       </div>
 
       {/* Menú de opciones */}
