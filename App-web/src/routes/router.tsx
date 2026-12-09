@@ -4,6 +4,8 @@ import { path as inicioPath, route as inicioRoute } from './inicio'
 import { route as partidosRoute } from './partidos'
 import { route as explorarRoute } from './explorar'
 import { route as perfilRoute } from './perfil'
+import { route as jugadoresRoute } from './jugadores'
+import { route as crearPartidoRoute } from './crear-partido'
 
 import { LoginPage } from './login/Page'
 import { RegistroPage } from './registro/Page'
@@ -25,6 +27,8 @@ export const router = createBrowserRouter([
       partidosRoute,
       explorarRoute,
       perfilRoute,
+      jugadoresRoute,
+      crearPartidoRoute,
     ],
   },
 ])

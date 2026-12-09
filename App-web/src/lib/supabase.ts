@@ -1,15 +1,16 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || ''
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
+const BACKUP_URL = 'https://codlmqoqpxlvdoytymye.supabase.co'
+const BACKUP_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNvZGxtcW9xcHhsdmRveXR5bXllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3ODMwMjEsImV4cCI6MjEwODM1OTAyMX0.oiNnYOOu85Guww3EbLDrOmaZwr1jkM3c1txsyBSv7v4'
 
-if (!supabaseUrl || !supabaseAnonKey || supabaseUrl.includes('your-supabase-project-url')) {
-  console.warn(
-    '[Supabase] Faltan las variables de entorno VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY. Por favor configúralas en tu archivo .env.local'
-  )
+let supabaseUrl = import.meta.env.VITE_SUPABASE_URL || BACKUP_URL
+let supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || BACKUP_KEY
+
+if (supabaseUrl.includes('dummy') || !supabaseUrl.startsWith('http')) {
+  supabaseUrl = BACKUP_URL
+  supabaseAnonKey = BACKUP_KEY
 }
 
-export const supabase = createClient(
-  supabaseUrl || 'https://dummy.supabase.co',
-  supabaseAnonKey || 'dummy'
-)
+console.log('[Supabase Client Activo en]:', supabaseUrl)
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey)

@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../contexts/AuthContext'
 
 export function InicioPage() {
+  const navigate = useNavigate()
   const { user } = useAuth()
   const [canchas, setCanchas] = useState<any[]>([])
+  const [partidosCercanos, setPartidosCercanos] = useState<any[]>([])
   const [cargando, setCargando] = useState(true)
   const [errorTexto, setErrorTexto] = useState<string | null>(null)
 
   useEffect(() => {
-    async function cargarCanchasCercanas() {
+    async function cargarDatosInicio() {
       try {
         const { data, error } = await supabase
           .from('cancha')
@@ -19,18 +22,29 @@ export function InicioPage() {
         if (error) {
           console.error('Error cargando canchas:', error)
           setErrorTexto(error.message)
-          setCargando(false)
         } else if (data) {
           setCanchas(data)
-          setCargando(false)
+        }
+
+        // Cargar partidos reales programados
+        const { data: partidosData } = await supabase
+          .from('partidos')
+          .select('id_partidos, nombre_partido, tipo_futbol, fecha, hora, convocados_ids, cupos_maximos, tipo_acceso, cancha(nombre)')
+          .eq('estado', 'programado')
+          .order('id_partidos', { ascending: false })
+          .limit(3)
+
+        if (partidosData) {
+          setPartidosCercanos(partidosData)
         }
       } catch (err: any) {
         console.error('Excepción al cargar:', err)
         setErrorTexto(err.message || 'Error desconocido de red')
+      } finally {
         setCargando(false)
       }
     }
-    cargarCanchasCercanas()
+    cargarDatosInicio()
   }, [])
 
   return (
@@ -97,42 +111,78 @@ export function InicioPage() {
           Acciones rápidas
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <button className="flex flex-col items-start rounded-xl border border-zinc-200 bg-white p-4 text-left transition-all hover:bg-zinc-50 active:scale-[0.98]">
-            <span className="text-sm font-bold text-zinc-900">Crear Partido</span>
-            <span className="mt-1 text-[10px] text-zinc-500 leading-normal">Organiza una pichanga con amigos o abre cupos al público</span>
+          <button 
+            onClick={() => navigate('/crear-partido')}
+            className="flex flex-col items-start rounded-xl border border-zinc-200 bg-white p-4 text-left transition-all hover:bg-zinc-50 hover:border-zinc-300 active:scale-[0.98] shadow-xs cursor-pointer group"
+          >
+            <div className="flex items-center justify-between w-full">
+              <span className="text-sm font-bold text-zinc-900 group-hover:text-blue-600 transition-colors">Crear Partido</span>
+              <span className="text-xs text-blue-600 font-bold">Nuevo →</span>
+            </div>
+            <span className="mt-1 text-[10px] text-zinc-500 leading-normal">
+              Invita a 22 jugadores, genera equipos balanceados y controla el partido en vivo
+            </span>
           </button>
-          <button className="flex flex-col items-start rounded-xl border border-zinc-200 bg-white p-4 text-left transition-all hover:bg-zinc-50 active:scale-[0.98]">
+          <button 
+            onClick={() => navigate('/partidos')}
+            className="flex flex-col items-start rounded-xl border border-zinc-200 bg-white p-4 text-left transition-all hover:bg-zinc-50 hover:border-zinc-300 active:scale-[0.98] cursor-pointer"
+          >
             <span className="text-sm font-bold text-zinc-900">Unirse a uno</span>
             <span className="mt-1 text-[10px] text-zinc-500 leading-normal">Explora partidos activos que necesitan jugadores</span>
           </button>
         </div>
       </div>
 
-      {/* Actividades sugeridas */}
+      {/* Actividades sugeridas / Partidos reales */}
       <div>
-        <h2 className="mb-3 text-xs font-bold tracking-wider uppercase text-zinc-400">
-          Partidos cerca tuyo
-        </h2>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-xs font-bold tracking-wider uppercase text-zinc-400">
+            Partidos Programados
+          </h2>
+          <button
+            onClick={() => navigate('/partidos')}
+            className="text-[10px] font-bold uppercase tracking-wider text-zinc-900 underline underline-offset-4 hover:text-zinc-600"
+          >
+            Ver todos ({partidosCercanos.length})
+          </button>
+        </div>
         <div className="grid gap-x-8 divide-y divide-zinc-100 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
-          {[
-            { id: 1, type: 'Fútbol 5', time: 'Mañana, 19:30', place: 'Complejo San Luis', status: '2 cupos libres' },
-            { id: 2, type: 'Fútbol 11', time: 'Dom, 10:00', place: 'Estadio Municipal', status: 'Completo' },
-            { id: 3, type: 'Fútbol 7', time: 'Lun, 20:00', place: 'Cancha 3 Las Condes', status: '5 cupos libres' },
-          ].map((item) => (
-            <div key={item.id} className="flex items-center justify-between py-3.5 first:pt-0 last:pb-0">
-              <div>
-                <h4 className="text-xs font-bold text-zinc-900">{item.type} • {item.place}</h4>
-                <p className="mt-0.5 text-[10px] text-zinc-400">{item.time}</p>
-              </div>
-              <span className={`text-[10px] font-semibold ${item.status === 'Completo' ? 'text-zinc-400' : 'text-zinc-900'}`}>
-                {item.status}
-              </span>
-            </div>
-          ))}
+          {partidosCercanos.length > 0 ? (
+            partidosCercanos.map((item) => {
+              const max = item.cupos_maximos || 22;
+              const count = item.convocados_ids?.length || 0;
+              const cuposLibres = Math.max(0, max - count);
+              const lleno = count >= max;
+
+              return (
+                <div
+                  key={item.id_partidos}
+                  onClick={() => navigate(`/crear-partido?id=${item.id_partidos}`)}
+                  className="flex items-center justify-between py-3.5 first:pt-0 last:pb-0 cursor-pointer group hover:bg-zinc-50/50 px-2 rounded-lg transition-colors"
+                >
+                  <div>
+                    <h4 className="text-xs font-bold text-zinc-900 group-hover:text-blue-600 transition-colors">
+                      {item.nombre_partido}
+                    </h4>
+                    <p className="mt-0.5 text-[10px] text-zinc-400">
+                      {item.cancha?.nombre || 'Recinto'} • {item.fecha} {item.hora}
+                    </p>
+                  </div>
+                  <span
+                    className={`text-[10px] font-bold ${
+                      lleno ? 'text-zinc-400' : 'text-emerald-700'
+                    }`}
+                  >
+                    {lleno ? 'Completo' : `${cuposLibres} libres`}
+                  </span>
+                </div>
+              );
+            })
+          ) : (
+            <p className="text-xs text-zinc-400 py-3">No hay partidos próximos activos en este momento.</p>
+          )}
         </div>
       </div>
-
-
     </section>
   )
 }

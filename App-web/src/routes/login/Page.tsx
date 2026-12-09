@@ -11,7 +11,14 @@ export function LoginPage() {
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
 
-  if (authLoading) return null
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-zinc-50">
+        <p className="text-sm font-bold text-zinc-500 uppercase tracking-widest">Cargando...</p>
+      </div>
+    )
+  }
+
   if (user) return <Navigate to="/inicio" replace />
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -79,18 +86,18 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-zinc-950 py-3.5 text-sm font-bold text-white transition-all hover:bg-zinc-800 active:scale-[0.98] disabled:opacity-50"
+            className="w-full rounded-xl bg-zinc-950 p-3.5 text-sm font-bold text-white transition-all hover:bg-zinc-800 active:scale-95 disabled:opacity-50"
           >
-            {loading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
+            {loading ? 'Iniciando sesión...' : 'Entrar'}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-zinc-500">
+        <div className="mt-6 text-center text-xs text-zinc-500">
           ¿No tienes una cuenta?{' '}
-          <Link to="/registro" className="font-bold text-zinc-900 hover:underline">
+          <Link to="/registro" className="font-bold text-zinc-950 hover:underline">
             Regístrate aquí
           </Link>
-        </p>
+        </div>
       </div>
     </div>
   )

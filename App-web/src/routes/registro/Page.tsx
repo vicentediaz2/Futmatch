@@ -14,7 +14,14 @@ export function RegistroPage() {
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
 
-  if (authLoading) return null
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-zinc-50">
+        <p className="text-sm font-bold text-zinc-500 uppercase tracking-widest">Cargando...</p>
+      </div>
+    )
+  }
+
   if (user) return <Navigate to="/inicio" replace />
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -34,30 +41,43 @@ export function RegistroPage() {
       return
     }
 
-    // 1. Crear usuario en Auth
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          alias: alias.trim()
+    try {
+      // 1. Crear usuario en Auth
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            alias: alias.trim()
+          }
         }
+      })
+
+      if (authError) {
+        setErrorMsg(authError.message)
+        setLoading(false)
+        return
       }
-    })
 
-    if (authError) {
-      setErrorMsg(authError.message)
+      // 2. Si se creó pero no vino con sesión, iniciar sesión automáticamente
+      if (authData.user && !authData.session) {
+        const { error: loginError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        })
+        if (!loginError) {
+          navigate('/inicio')
+          return
+        }
+        setSuccessMsg('¡Cuenta creada exitosamente! Ya puedes iniciar sesión.')
+        setLoading(false)
+      } else {
+        navigate('/inicio')
+      }
+    } catch (err: any) {
+      console.error('Error al registrar:', err)
+      setErrorMsg(err?.message || 'Error de conexión con el servidor')
       setLoading(false)
-      return
-    }
-
-   
-    // 3. Revisar si requiere confirmación de correo
-    if (authData.user && !authData.session) {
-      setSuccessMsg('¡Cuenta creada! Por favor, revisa tu bandeja de entrada (y la carpeta de spam) para confirmar tu correo antes de iniciar sesión.')
-      setLoading(false)
-    } else {
-      navigate('/inicio')
     }
   }
 
@@ -148,19 +168,19 @@ export function RegistroPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-zinc-950 py-3.5 text-sm font-bold text-white transition-all hover:bg-zinc-800 active:scale-[0.98] disabled:opacity-50"
+              className="w-full rounded-xl bg-zinc-950 p-3.5 text-sm font-bold text-white transition-all hover:bg-zinc-800 active:scale-95 disabled:opacity-50"
             >
-              {loading ? 'Creando cuenta...' : 'Registrarse'}
+              {loading ? 'Creando cuenta...' : 'Crear cuenta'}
             </button>
           )}
         </form>
 
-        <p className="mt-6 text-center text-xs text-zinc-500">
+        <div className="mt-6 text-center text-xs text-zinc-500">
           ¿Ya tienes una cuenta?{' '}
-          <Link to="/login" className="font-bold text-zinc-900 hover:underline">
-            Inicia sesión
+          <Link to="/login" className="font-bold text-zinc-950 hover:underline">
+            Inicia sesión aquí
           </Link>
-        </p>
+        </div>
       </div>
     </div>
   )
